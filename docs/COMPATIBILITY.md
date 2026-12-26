@@ -33,3 +33,13 @@
 3. 调用 `skill_evolve { "action": "status" }` 与 `check`，结果正常。
 4. 在 PC 上分别用 Desktop App 和 CLI profile 各跑一次 `status/check`、`backup` 与 `scaffold dryRun`。
 5. 只在以上通过后修改 `engines.dsh` 下限，并在本表登记版本、平台与日期。
+
+## 一键跑兼容矩阵（`scripts/compat-test.mjs`）
+
+```sh
+node scripts/compat-test.mjs                       # 默认跑 5 个代表版本
+node scripts/compat-test.mjs --versions 0.2.1-alpha.4,0.3.0-rc.4
+node scripts/compat-test.mjs --tmp /path/to/temp --keep
+```
+
+每个版本会：下载 DSH 到临时目录 → `npm pack` 本插件 → 在干净的临时 `DSH_HOME` 里把插件装进 `fresh` 与 `web` profile → 检查 `--dump-config` 含 `skill-evolve` → 启动旧版 web 直到打印 URL → 运行已安装包的 `scripts/selftest.mjs`。脚本需要联网下载 DSH（首次较慢）与本地 `npm` / `pnpm`；全部通过退出码 0，否则列出失败版本与日志尾部。默认版本：`0.2.1-alpha.4`、`0.2.3-alpha.4`、`0.3.0-rc.2`、`0.3.0-rc.4`、`0.4.0-alpha.1`。

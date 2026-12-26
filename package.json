@@ -32,7 +32,8 @@
     "ai-agents"
   ],
   "scripts": {
-    "test": "node scripts/selftest.mjs"
+    "test": "node scripts/selftest.mjs",
+    "test:compat": "node scripts/compat-test.mjs"
   },
   "engines": {
     "dsh": ">=0.2.1-alpha.4",
