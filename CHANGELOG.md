@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Docs: document splitting a parent skill into multiple child skills (Mode D in `skill-self-evolve`, plus README / README_EN / docs/DETAIL.md).
+- Added `skill_evolve` `split`: split a parent skill into multiple child skills (back up parent, scaffold children + learning ledgers, write `## 子 skill（路由）` into parent, rollback on write failure, `dryRun` support, managed skills rejected). Selftest covers dryRun, validation, duplicate/conflict rejection, managed parent, split result and router content.
 
 ## 0.2.3 — 2026-12-26
 

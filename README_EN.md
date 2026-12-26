@@ -2,7 +2,7 @@
 
 > **Let your skills evolve themselves.**
 >
-> A skill self-evolution plugin for DeepSeek Harness (DSH): an always-on trigger section plus `skill_evolve` tools (status / check / backup / rollback / scaffold). Every skill edit is backed up first, verified after, rollback-safe, and recorded in the ledger; managed skills are read-only and it never rewrites skills on its own.
+> A skill self-evolution plugin for DeepSeek Harness (DSH): an always-on trigger section plus `skill_evolve` tools (status / check / backup / rollback / scaffold / split). Every skill edit is backed up first, verified after, rollback-safe, and recorded in the ledger; managed skills are read-only and it never rewrites skills on its own.
 >
 > It only handles the deterministic mechanics — whether a rule should change and what it should be remains a model decision under the `skill-self-evolve` protocol.
 
@@ -15,8 +15,8 @@
 The plugin only performs deterministic mechanics. Whether there is a verifiable new rule and whether a skill should change remain model decisions under the `skill-self-evolve` protocol:
 
 - **Always-on trigger section**: injects `SKILL_SELF_EVOLVE` into the system prompt; the text is read from `PROMPT.md` at each assembly (with a built-in fallback if missing/empty).
-- **`skill_evolve` tool**: `status`, `check`, `backup`, `rollback`, `scaffold`.
-- **Splittable**: one parent skill can split into multiple child skills — the parent keeps its trigger conditions, shared rules and routing to the children, while each child is scaffolded for one branch (see Mode D in `skill-self-evolve`).
+- **`skill_evolve` tool**: `status`, `check`, `backup`, `rollback`, `scaffold`, `split`.
+- **Splittable**: one parent skill can split into multiple child skills — `split` backs up the parent, scaffolds each child and its learning ledger, and writes a routing section into the parent; the parent keeps trigger conditions, shared rules and fallback, while children carry branch content (see Mode D in `skill-self-evolve`).
 - **Traceability**: back up before edits (latest 2 copies per skill), verify after edits, and record the change in `ledger.md`.
 - **Read-only managed skills**: skills marked `dsh-go:managed` keep their rules in `notes/skill-evolution/overlays/`.
 - **No automatic rewriting**: no semantic judgment, no SOUL/persona edits, no profile edits, no scheduled tasks.
@@ -64,6 +64,7 @@ The packaged `cordis.patch.yml` contains no machine-specific paths. To customize
 | `backup` | Back up a `SKILL.md`, keeping the latest 2 per skill; accurately reports `kept` / `removed` / `removeFailed` |
 | `rollback` | Restore a `SKILL.md` from a backup (latest by default; pass `backup` to pick a file); snapshots the current state first; managed skills are read-only |
 | `scaffold` | Create a learning skill and ledger from `TEMPLATE-SKILL.md`; `dryRun: true` validates without writing |
+| `split` | Split a parent skill into multiple child skills: pass `children` as `[{name, title, description}]`; backs up the parent, scaffolds each child and its ledger, writes `## 子 skill（路由）` into the parent, rolls back on write failure; `dryRun: true` validates without writing |
 
 ## Protocol files
 

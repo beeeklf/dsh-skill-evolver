@@ -3,7 +3,7 @@
  *
  * 只做两件事：
  *   1. 向系统提示注入常驻触发规则（文本来自 PROMPT.md，改文件即生效）
- *   2. 注册 skill_evolve 工具：status / check / backup / rollback / scaffold
+ *   2. 注册 skill_evolve 工具：status / check / backup / rollback / scaffold / split
  *
  * 具体协议在 skill-self-evolve 的 SKILL.md 里；
  * 这里不放语义判断，也不自动改写任何 skill。
@@ -394,6 +394,175 @@ function rollbackOf(settings, args) {
   }
 }
 
+function renderSkillFromTemplate(settings, skillName, title, description) {
+  const skillDir = join(settings.skillsRoot, skillName)
+  const skillFile = join(skillDir, 'SKILL.md')
+  const learningRoot = join(settings.workspaceRoot, 'notes/skill-learning')
+  const ledgerFile = join(learningRoot, `${skillName}.md`)
+  const templateFile = join(settings.workspaceRoot, 'notes/skill-evolution/TEMPLATE-SKILL.md')
+  if (!existsSync(templateFile)) return { error: `template not found: ${templateFile}` }
+  const ledgerRelative = `notes/skill-learning/${skillName}.md`
+  const template = readFileSync(templateFile, 'utf8')
+  const skillContent = template
+    .replaceAll('{{name}}', skillName)
+    .replaceAll('{{title}}', title)
+    .replaceAll('{{description}}', description)
+    .replaceAll('{{ledgerPath}}', ledgerRelative)
+  if (/\{\{[^}]+\}\}/.test(skillContent)) {
+    return { error: 'template still has unknown placeholders' }
+  }
+  const ledgerContent = `# ${title} · 学习台账\n\n> 记录本 skill 的进化：来源、规则、改动、验证和回滚。\n\n| 日期时间 | skill | 模式 | 来源 | 规则摘要 | 改动文件 | 验证 | 回滚 | 触发 |\n|---|---|---|---|---|---|---|---|---|\n`
+  return { skillDir, skillFile, learningRoot, ledgerFile, skillContent, ledgerContent }
+}
+
+function upsertChildRouter(parentText, children) {
+  const marker = '## 子 skill（路由）'
+  const section = [
+    marker,
+    '',
+    '父 skill：共享规则与边界留在此文；命中下列分支时加载对应子 skill，匹配不到按本文原流程做。',
+    '',
+    ...children.map((child) => `- \`${child.name}\`（${child.title}）— ${child.description}`),
+    '',
+  ].join('\n')
+  const headingRe = /^## 子 skill（路由）\s*$/m
+  const hit = headingRe.exec(parentText)
+  if (hit) {
+    const start = hit.index
+    const afterHeading = start + hit[0].length
+    const nextMatch = /^## /m.exec(parentText.slice(afterHeading))
+    const end = nextMatch ? afterHeading + nextMatch.index : parentText.length
+    const suffix = nextMatch ? `\n${parentText.slice(end)}` : ''
+    return parentText.slice(0, start) + section + suffix
+  }
+  const selfIdx = /^## 自进化\s*$/m.exec(parentText)?.index ?? -1
+  if (selfIdx !== -1) {
+    return `${parentText.slice(0, selfIdx)}${section}\n${parentText.slice(selfIdx)}`
+  }
+  return `${parentText.replace(/\s*$/, '')}\n\n${section}`
+}
+
+function splitOf(settings, args) {
+  const parent = resolveSkill(settings.skillsRoot, args?.skill)
+  if (!parent) return { ok: false, action: 'split', error: `parent skill not found or invalid name: ${String(args?.skill ?? '')}` }
+  if (parent.managed) {
+    return { ok: false, action: 'split', error: `managed skill is read-only (overlay-only): ${parent.id}` }
+  }
+  if (parent.readError) return { ok: false, action: 'split', error: `parent SKILL.md read failed: ${parent.readError}` }
+  const rawChildren = Array.isArray(args?.children) ? args.children : []
+  if (rawChildren.length === 0) return { ok: false, action: 'split', error: 'children must be a non-empty array' }
+  if (rawChildren.length > 20) return { ok: false, action: 'split', error: 'too many children (max 20)' }
+
+  const existing = discoverSkills(settings.skillsRoot)
+  const seen = new Set()
+  const specs = []
+  for (const raw of rawChildren) {
+    const skillName = typeof raw?.name === 'string' ? raw.name.trim() : ''
+    const title = typeof raw?.title === 'string' ? raw.title.trim().replace(/\s+/g, ' ') : ''
+    const description = typeof raw?.description === 'string' ? raw.description.trim().replace(/\s+/g, ' ') : ''
+    if (!skillName || !NAME_RE.test(skillName) || skillName.length > 64) {
+      return { ok: false, action: 'split', error: `child name must match ^[a-z0-9][a-z0-9-]*$ and be <= 64 chars: ${String(raw?.name ?? '')}` }
+    }
+    if (!title || !description) return { ok: false, action: 'split', error: `child title and description are required: ${skillName}` }
+    if (skillName === parent.dirName || skillName === parent.id) {
+      return { ok: false, action: 'split', error: `child cannot be the parent skill itself: ${skillName}` }
+    }
+    if (seen.has(skillName)) return { ok: false, action: 'split', error: `duplicate child name: ${skillName}` }
+    seen.add(skillName)
+    const conflict = existing.find((skill) => skill.dirName === skillName || skill.id === skillName)
+    if (conflict) return { ok: false, action: 'split', error: `skill already exists: ${conflict.dirName}` }
+    const skillDir = join(settings.skillsRoot, skillName)
+    const skillFile = join(skillDir, 'SKILL.md')
+    const ledgerFile = join(settings.workspaceRoot, 'notes/skill-learning', `${skillName}.md`)
+    if (existsSync(skillDir) || existsSync(skillFile) || existsSync(ledgerFile)) {
+      return { ok: false, action: 'split', error: `target skill or learning ledger already exists: ${skillName}` }
+    }
+    const rendered = renderSkillFromTemplate(settings, skillName, title, description)
+    if (rendered.error) return { ok: false, action: 'split', error: rendered.error }
+    specs.push({ name: skillName, title, description, ...rendered })
+  }
+
+  const parentBefore = readFileSync(parent.file, 'utf8')
+  const parentAfter = upsertChildRouter(parentBefore, specs)
+  const result = {
+    ok: true,
+    action: 'split',
+    dryRun: Boolean(args?.dryRun),
+    parent: parent.id,
+    parentDirName: parent.dirName,
+    children: specs.map((spec) => ({
+      name: spec.name,
+      title: spec.title,
+      description: spec.description,
+      skillPath: spec.skillFile,
+      ledgerPath: spec.ledgerFile,
+    })),
+    parentUpdated: false,
+  }
+  if (args?.dryRun) {
+    return { ...result, created: false, note: 'dryRun: 未写盘；正式执行会生成子 skill 并在父 skill 写入路由' }
+  }
+
+  const parentBackup = backupOf(settings, parent.dirName)
+  if (!parentBackup.ok) return { ok: false, action: 'split', error: parentBackup.error }
+
+  const createdSkillFiles = []
+  const createdLedgerFiles = []
+  const createdDirs = []
+  try {
+    for (const spec of specs) {
+      if (!existsSync(spec.skillDir)) {
+        mkdirSync(spec.skillDir, { recursive: true })
+        createdDirs.push(spec.skillDir)
+      }
+      writeFileSync(spec.skillFile, spec.skillContent, { encoding: 'utf8', flag: 'wx' })
+      createdSkillFiles.push(spec.skillFile)
+      mkdirSync(spec.learningRoot, { recursive: true })
+      writeFileSync(spec.ledgerFile, spec.ledgerContent, { encoding: 'utf8', flag: 'wx' })
+      createdLedgerFiles.push(spec.ledgerFile)
+    }
+    const tempFile = join(dirname(parent.file), `.SKILL.md.split-${process.pid}.tmp`)
+    try {
+      writeFileSync(tempFile, parentAfter, { encoding: 'utf8' })
+      renameSync(tempFile, parent.file)
+    } catch (error) {
+      try {
+        unlinkSync(tempFile)
+      } catch {
+        // 清理失败不掩盖原始错误
+      }
+      throw error
+    }
+  } catch (error) {
+    try {
+      for (const file of createdLedgerFiles) unlinkSync(file)
+      for (const file of createdSkillFiles) unlinkSync(file)
+      for (const dir of createdDirs) rmdirSync(dir)
+      copyFileSync(parentBackup.backupPath, parent.file)
+    } catch {
+      // 回滚失败时仍返回原始错误与备份路径
+    }
+    return {
+      ok: false,
+      action: 'split',
+      error: String(error?.message ?? error),
+      rolledBack: true,
+      backupPath: parentBackup.backupPath,
+    }
+  }
+
+  return {
+    ...result,
+    created: true,
+    parentUpdated: true,
+    backupPath: parentBackup.backupPath,
+    kept: parentBackup.kept,
+    removed: parentBackup.removed,
+    removeFailed: parentBackup.removeFailed,
+    note: '已生成子 skill 与学习台账，并在父 skill 写入「## 子 skill（路由）」；请给每个子 skill 在 registry.md 追加一行，跑 check 并记 ledger。',
+  }
+}
+
 function scaffoldOf(settings, args) {
   const skillName = typeof args?.name === 'string' ? args.name.trim() : ''
   const title = typeof args?.title === 'string' ? args.title.trim().replace(/\s+/g, ' ') : ''
@@ -483,21 +652,35 @@ function makeTool(settings) {
   }
   return {
     name: 'skill_evolve',
-    description: '技能自进化工具：status 查看状态，check 校验 skill/registry/ledger，backup 备份指定 SKILL.md（每个 skill 保留最新 2 份），rollback 从备份恢复指定 SKILL.md（恢复前自动再备份当前状态，托管 skill 只读），scaffold 按模板生成学习型 skill（支持 dryRun）。语义判断与改写仍按 skill-self-evolve 执行。',
+    description: '技能自进化工具：status 查看状态，check 校验 skill/registry/ledger，backup 备份指定 SKILL.md（每个 skill 保留最新 2 份），rollback 从备份恢复指定 SKILL.md（恢复前自动再备份当前状态，托管 skill 只读），scaffold 按模板生成学习型 skill（支持 dryRun），split 把一个父 skill 拆成多个子 skill（逐个 scaffold 并在父 skill 写入路由，支持 dryRun）。语义判断与改写仍按 skill-self-evolve 执行。',
     parameters: {
       type: 'object',
       properties: {
         action: {
           type: 'string',
-          enum: ['status', 'check', 'backup', 'rollback', 'scaffold'],
+          enum: ['status', 'check', 'backup', 'rollback', 'scaffold', 'split'],
           description: '操作类型',
         },
-        skill: { type: 'string', description: 'backup / rollback 用：skill 目录名或 frontmatter name' },
+        skill: { type: 'string', description: 'backup / rollback / split 用：skill 目录名或 frontmatter name；split 时为父 skill' },
         backup: { type: 'string', description: 'rollback 用：备份文件名（缺省最新一份）' },
         name: { type: 'string', description: 'scaffold 用：新 skill 的 kebab-case 名称' },
         title: { type: 'string', description: 'scaffold 用：标题' },
         description: { type: 'string', description: 'scaffold 用：一句话用途' },
-        dryRun: { type: 'boolean', description: 'scaffold 用：true 只校验不写盘' },
+        children: {
+          type: 'array',
+          description: 'split 用：子 skill 列表，每项包含 name / title / description',
+          items: {
+            type: 'object',
+            properties: {
+              name: { type: 'string', description: '子 skill 的 kebab-case 目录名' },
+              title: { type: 'string', description: '子 skill 标题' },
+              description: { type: 'string', description: '子 skill 一句话用途' },
+            },
+            required: ['name', 'title', 'description'],
+            additionalProperties: false,
+          },
+        },
+        dryRun: { type: 'boolean', description: 'scaffold / split 用：true 只校验不写盘' },
       },
       required: ['action'],
       additionalProperties: false,
@@ -512,6 +695,7 @@ function makeTool(settings) {
         if (action === 'backup') return backupOf(settings, input.skill)
         if (action === 'rollback') return rollbackOf(settings, input)
         if (action === 'scaffold') return scaffoldOf(settings, input)
+        if (action === 'split') return splitOf(settings, input)
         return { ok: false, action, error: `unknown action: ${action}` }
       } catch (error) {
         return { ok: false, action, error: String(error?.message ?? error) }

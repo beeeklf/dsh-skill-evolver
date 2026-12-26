@@ -16,10 +16,12 @@
   恢复前会先备份当前状态；带 `dsh-go:managed` 的 skill 只读，拒绝恢复。
 - `skill_evolve { "action": "scaffold", "name": "my-skill", "title": "标题", "description": "一句话用途", "dryRun": true }`：
   按 `TEMPLATE-SKILL.md` 生成学习型 skill 与台账；`dryRun: true` 只校验不写盘。
+- `skill_evolve { "action": "split", "skill": "parent-skill", "children": [{ "name": "child-a", "title": "标题", "description": "一句话用途" }], "dryRun": true }`：
+  把父 skill 拆成多个子 skill：先备份父 skill，逐个按模板生成子 skill 与学习台账，并给父 skill 写入 `## 子 skill（路由）` 节；子 skill 写入失败时回滚本次已写文件并恢复父 skill；托管 skill 只读，拒绝拆分。
 
 ## 父 skill 拆分为多个子 skill
 
-工具不提供单独的 split 命令；用 `scaffold` 逐个生成子 skill，再把父 skill 改成路由（保留触发条件、共享规则、边界和默认兜底），子 skill 承载各自分支的内容。拆分前先备份父 skill；`registry.md` 中每个子 skill 单独登记并注明父级；拆分后跑 `check`。完整步骤见 `skill-self-evolve` 的模式 D。
+用 `skill_evolve { "action": "split", "skill": "<父 skill>", "children": [...] }` 一次完成：备份父 skill → 生成子 skill 与学习台账 → 父 skill 写入路由节。工具只做机械部分；子 skill 正文的分支内容仍由模型补齐，`registry.md` 里每个子 skill 单独登记并注明父级，最后跑 `check` 并记 ledger。完整步骤见 `skill-self-evolve` 的模式 D。
 
 ## 配置
 

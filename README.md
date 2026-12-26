@@ -2,7 +2,7 @@
 
 > **让技能自己进化。**
 >
-> 给 DeepSeek Harness 用的技能自进化插件：常驻触发规则 + `skill_evolve` 工具（status / check / backup / rollback / scaffold）。每次改 skill 先备份、改完校验、可回滚、记台账；托管 skill 只读，不替你乱改。
+> 给 DeepSeek Harness 用的技能自进化插件：常驻触发规则 + `skill_evolve` 工具（status / check / backup / rollback / scaffold / split）。每次改 skill 先备份、改完校验、可回滚、记台账；托管 skill 只读，不替你乱改。
 >
 > 它只管机械流程，要不要改、改成什么规则仍由模型按 `skill-self-evolve` 协议判断。
 
@@ -15,8 +15,8 @@
 插件只做机械、确定性的事；有没有可验证的新规则、要不要改 skill 仍由模型按 `skill-self-evolve` 协议判断：
 
 - **常驻触发规则**：向系统提示注入 `SKILL_SELF_EVOLVE` 段，每次装配时读取 `PROMPT.md`，缺失/为空才用内置兜底。
-- **`skill_evolve` 工具**：`status` / `check` / `backup` / `rollback` / `scaffold` 五种操作。
-- **可拆分**：一个父 skill 可以拆成多个子 skill——父 skill 保留触发条件、共享规则和对子 skill 的路由，子 skill 用 `scaffold` 逐个生成并承载各自分支内容（工作流见 `skill-self-evolve` 模式 D）。
+- **`skill_evolve` 工具**：`status` / `check` / `backup` / `rollback` / `scaffold` / `split` 六种操作。
+- **可拆分**：一个父 skill 可以拆成多个子 skill——`split` 会先备份父 skill，逐个生成子 skill 与学习台账，并在父 skill 写入路由表；父 skill 保留触发条件、共享规则和默认兜底，子 skill 承载各自分支内容（流程见 `skill-self-evolve` 模式 D）。
 - **可追溯**：每次改动先备份（每个 skill 保留最新 2 份），改完校验，并要求记 `ledger.md`。
 - **只读托管 skill**：带 `dsh-go:managed` 的 skill 由 dsh-go 维护，规则只写 `notes/skill-evolution/overlays/`。
 - **不自动改写**：不判断语义、不动 SOUL/人设、不改 profile、不创建定时任务。
@@ -64,6 +64,7 @@ dsh plugin --profile web add <包名或仓库地址>
 | `backup` | 备份指定 `SKILL.md`，每个 skill 只保留最新 2 份；准确报告 `kept` / `removed` / `removeFailed` |
 | `rollback` | 从备份恢复指定 `SKILL.md`（缺省最新一份，可用 `backup` 指定文件名）；恢复前自动备份当前状态，托管 skill 只读 |
 | `scaffold` | 按 `TEMPLATE-SKILL.md` 生成学习型 skill 与台账；`dryRun: true` 只校验不写盘 |
+| `split` | 把指定父 skill 拆成多个子 skill：`children` 传 `[{name, title, description}]`；逐个生成子 skill 与台账，并给父 skill 写入「子 skill（路由）」；先备份父 skill，失败自动回滚；`dryRun: true` 只校验不写盘 |
 
 ## 协议文件
 

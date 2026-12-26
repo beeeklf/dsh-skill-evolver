@@ -184,6 +184,96 @@ try {
   assert.equal(result.ok, false)
   assert.match(result.error, /already exists/)
 
+  result = await tool.execute({
+    action: 'split',
+    skill: 'alpha',
+    children: [
+      { name: 'alpha-a', title: '子 skill A', description: '甲分支' },
+      { name: 'alpha-b', title: '子 skill B', description: '乙分支' },
+    ],
+    dryRun: true,
+  })
+  assert.equal(result.ok, true, JSON.stringify(result))
+  assert.equal(result.created, false)
+  assert.equal(result.parentUpdated, false)
+  assert.equal(existsSync(join(skillsRoot, 'alpha-a', 'SKILL.md')), false)
+
+  result = await tool.execute({ action: 'split', skill: 'alpha', children: [] })
+  assert.equal(result.ok, false)
+  assert.match(result.error, /non-empty/)
+
+  result = await tool.execute({
+    action: 'split',
+    skill: 'alpha',
+    children: [
+      { name: 'alpha-a', title: 'A', description: '甲' },
+      { name: 'alpha-a', title: 'A2', description: '重复' },
+    ],
+  })
+  assert.equal(result.ok, false)
+  assert.match(result.error, /duplicate child name/)
+
+  result = await tool.execute({
+    action: 'split',
+    skill: 'alpha',
+    children: [{ name: 'alpha', title: '父自己', description: '不行' }],
+  })
+  assert.equal(result.ok, false)
+  assert.match(result.error, /cannot be the parent/)
+
+  result = await tool.execute({
+    action: 'split',
+    skill: 'managed-one',
+    children: [{ name: 'managed-child', title: '子', description: '托管只读' }],
+  })
+  assert.equal(result.ok, false)
+  assert.match(result.error, /read-only/)
+
+  result = await tool.execute({
+    action: 'split',
+    skill: 'alpha',
+    children: [
+      { name: 'alpha-a', title: '子 skill A', description: '甲分支' },
+      { name: 'alpha-b', title: '子 skill B', description: '乙分支' },
+    ],
+  })
+  assert.equal(result.ok, true, JSON.stringify(result))
+  assert.equal(result.created, true)
+  assert.equal(result.parentUpdated, true)
+  assert.equal(existsSync(result.backupPath), true)
+  assert.equal(existsSync(join(skillsRoot, 'alpha-a', 'SKILL.md')), true)
+  assert.equal(existsSync(join(skillsRoot, 'alpha-b', 'SKILL.md')), true)
+  assert.equal(existsSync(join(workspace, 'notes/skill-learning/alpha-a.md')), true)
+  const alphaAfterSplit = readFileSync(alphaFile, 'utf8')
+  assert.match(alphaAfterSplit, /## 子 skill（路由）/)
+  assert.match(alphaAfterSplit, /`alpha-a`（子 skill A）— 甲分支/)
+  assert.match(alphaAfterSplit, /`alpha-b`（子 skill B）— 乙分支/)
+  assert.match(alphaAfterSplit, /## 自进化/)
+
+  result = await tool.execute({
+    action: 'split',
+    skill: 'alpha',
+    children: [{ name: 'alpha-a', title: '重复', description: '已存在' }],
+  })
+  assert.equal(result.ok, false)
+  assert.match(result.error, /already exists/)
+
+  writeFileSync(registryFile, [
+    '# registry',
+    '',
+    '| skill | 归属 | 用途 |',
+    '|---|---|---|',
+    '| skill-self-evolve | 元技能 | 协议 |',
+    '| alpha | 自有 | 测试 |',
+    '| alpha-a | 自有 | 甲分支 |',
+    '| alpha-b | 自有 | 乙分支 |',
+    '| managed-one | 托管 | 测试 |',
+    '| new-skill | 自有 | 脚手架 |',
+    '',
+  ].join('\n'))
+  result = await tool.execute({ action: 'check' })
+  assert.equal(result.ok, true, JSON.stringify(result.checks))
+
   result = await tool.execute({ action: 'nope' })
   assert.equal(result.ok, false)
 
