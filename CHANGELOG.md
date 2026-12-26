@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.2 — 2026-12-26
+
+- Published `dsh-skill-evolver@0.3.1` to npm (`latest`); removed package `private` flag.
+- README / README_EN updated: npm availability and install commands are now active (0.3.1+).
+- Docs-only release to make the corrected npm install status available on npm.
+
 ## 0.3.1 — 2026-12-26
 
 - Bundled protocol assets (`assets/PROMPT.md`, `assets/TEMPLATE-SKILL.md`, `assets/skill-self-evolve/SKILL.md`) and added `assets` to package `files`.

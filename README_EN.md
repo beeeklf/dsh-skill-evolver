@@ -8,7 +8,7 @@
 
 [简体中文](README.md) · English
 
-**Status: 0.3.1 alpha preview.** Fully tested on DSH `0.3.0-rc.2`; install/config/boot verified on `0.2.1-alpha.4`. The host half has no platform-specific dependency, but it has not yet been runtime-tested on Windows/macOS/Linux. Not published to npm yet; the public package name is `dsh-skill-evolver` (confirmed unclaimed on npm).
+**Status: 0.3.2 alpha preview.** Fully tested on DSH `0.3.0-rc.2`; install/config/boot + basic tool verification passed on `0.2.1-alpha.4`. The host half has no platform-specific dependency, but it has not yet been runtime-tested on Windows/macOS/Linux. Published on npm as `dsh-skill-evolver` (`npm i dsh-skill-evolver` / `dsh plugin --profile <profile> add dsh-skill-evolver`).
 
 ## What it does
 
@@ -24,7 +24,7 @@ The plugin only performs deterministic mechanics. Whether there is a verifiable 
 
 ## Install
 
-> This is a source repository before release; npm/GitHub install commands apply after publishing.
+> Since 0.3.1 the package is published on npm / GitHub; the npm and repository install commands below are available now. For installing from a source checkout, see Local development.
 
 ### DSH Desktop App
 

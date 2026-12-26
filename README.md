@@ -8,7 +8,7 @@
 
 [English](README_EN.md) · 简体中文
 
-**状态：0.3.1 Alpha 预览版（alpha preview）**。已在 DSH `0.3.0-rc.2` 实测；插件代码没有平台专属依赖，但尚未在 Windows/macOS/Linux 实机验证。npm 尚未发布；公开包名已定为 `dsh-skill-evolver`（已在 npm 确认未占用）。
+**状态：0.3.2 Alpha 预览版（alpha preview）**。已在 DSH `0.3.0-rc.2` 实测；`0.2.1-alpha.4` 已验证安装/配置/启动与基础工具。插件代码没有平台专属依赖，但尚未在 Windows/macOS/Linux 实机验证。已发布 npm：`dsh-skill-evolver`（`npm i dsh-skill-evolver` / `dsh plugin --profile <profile> add dsh-skill-evolver`）。
 
 ## 它做什么
 
@@ -24,7 +24,7 @@
 
 ## 安装
 
-> 发布前是源码仓库，下面的 npm / GitHub 安装命令在发布后才能用；当前可按“本地开发”安装。
+> 0.3.1 起已发布到 npm / GitHub，下面的 npm 与仓库安装命令可直接使用；从源码目录安装见「本地开发」。
 
 ### DSH Desktop App
 
