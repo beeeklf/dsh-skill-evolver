@@ -82,8 +82,8 @@ dsh plugin --profile web add <包名或仓库地址>
 
 - **纯 host 插件**：只用 `ctx.effect`、`ctx.systemPrompt.section`、`ctx.tools.register`，没有 dsh-go 原生 API、没有 web client 入口，因此 DSH Desktop 与 CLI/Web 共用同一份 host 端逻辑。
 - **跨平台路径**：只使用 Node 的 `node:fs` / `node:os` / `node:path`，没有 shell 调用、POSIX 专属命令或写死的 `/root/...` 路径。
-- **依赖**：Node `>=22`；DSH `>=0.3.0-rc.2`。
-- **验证状态**：目前只在 Android proot 的 DSH `0.3.0-rc.2` 实测过；Windows / macOS / Linux 的 Desktop 与 CLI 尚未实机验证。遇到平台问题请附上系统、DSH 版本与错误日志。
+- **依赖**：Node `>=22`；DSH `>=0.2.1-alpha.4`。
+- **验证状态**：DSH `0.3.0-rc.2` 完整实测；`0.2.1-alpha.4` 完成安装/配置/启动验证；Windows / macOS / Linux 的 Desktop 与 CLI 尚未实机验证。遇到平台问题请附上系统、DSH 版本与错误日志。
 - 详见 [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md)。
 
 ## 开发与测试
@@ -119,7 +119,7 @@ npm test
 - `dsh-go:managed` 与插件自带 skill 只写 overlay。
 - 语义判断与改写仍按 `skill-self-evolve` 执行；插件不会自动判断新内容或自动改 skill。
 - 修改本插件源码不会热更新到已加载进程，需要重载/重启引擎。
-- 兼容性目前仅验证 DSH `0.3.0-rc.2`；不要默认其它版本可用。
+- 各版本验证情况见 `docs/COMPATIBILITY.md`；未列出的版本不要默认可用。
 
 ## License
 

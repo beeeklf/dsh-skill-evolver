@@ -8,7 +8,7 @@
 
 [简体中文](README.md) · English
 
-**Status: 0.3.0 alpha preview.** Tested on DSH `0.3.0-rc.2`. The host half has no platform-specific dependency, but it has not yet been runtime-tested on Windows/macOS/Linux. Not published to npm yet; the public package name is `dsh-skill-evolver` (confirmed unclaimed on npm).
+**Status: 0.3.0 alpha preview.** Fully tested on DSH `0.3.0-rc.2`; install/config/boot verified on `0.2.1-alpha.4`. The host half has no platform-specific dependency, but it has not yet been runtime-tested on Windows/macOS/Linux. Not published to npm yet; the public package name is `dsh-skill-evolver` (confirmed unclaimed on npm).
 
 ## What it does
 
@@ -82,8 +82,8 @@ The protocol itself lives in the `skill-self-evolve` skill's `SKILL.md` (usually
 
 - **Host-only plugin**: uses only `ctx.effect`, `ctx.systemPrompt.section`, and `ctx.tools.register`; no dsh-go-native API and no web client entry, so DSH Desktop and CLI/Web share the same host logic.
 - **Cross-platform paths**: only Node's `node:fs` / `node:os` / `node:path`; no shell calls, no POSIX-only commands, and no hard-coded `/root/...` paths.
-- **Requirements**: Node `>=22`; DSH `>=0.3.0-rc.2`.
-- **Verification status**: runtime-tested only on Android proot with DSH `0.3.0-rc.2`; Windows / macOS / Linux Desktop and CLI are not yet verified. Please include the OS, DSH version, and error log in any compatibility report.
+- **Requirements**: Node `>=22`; DSH `>=0.2.1-alpha.4`.
+- **Verification status**: fully runtime-tested on Android proot with DSH `0.3.0-rc.2`; DSH `0.2.1-alpha.4` passed install/config/boot verification; Windows / macOS / Linux Desktop and CLI are not yet verified. Please include the OS, DSH version, and error log in any compatibility report.
 - See [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md).
 
 ## Development and tests
@@ -119,7 +119,7 @@ The self-test uses temporary directories and never touches real skills/registry/
 - `dsh-go:managed` and plugin-bundled skills are overlay-only.
 - Semantic judgment and edits still follow `skill-self-evolve`; the plugin does not automatically judge new content or rewrite skills.
 - Plugin source changes are not hot-reloaded into a loaded process; reload/restart the engine.
-- Compatibility is currently verified only on DSH `0.3.0-rc.2`; do not assume other versions work.
+- Compatibility is currently verified on DSH `0.3.0-rc.2` and `0.2.1-alpha.4`; see `docs/COMPATIBILITY.md` for details and do not assume unlisted versions work.
 
 ## License
 
