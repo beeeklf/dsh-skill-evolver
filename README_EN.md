@@ -8,13 +8,13 @@
 
 [简体中文](README.md) · English
 
-**Status: 0.3.2 alpha preview.** Fully tested on DSH `0.3.0-rc.2`; install/config/boot + basic tool verification passed on `0.2.1-alpha.4`. The host half has no platform-specific dependency, but it has not yet been runtime-tested on Windows/macOS/Linux. Published on npm as `dsh-skill-evolver` (`npm i dsh-skill-evolver` / `dsh plugin --profile <profile> add dsh-skill-evolver`).
+**Status: 0.3.3 alpha preview.** Fully tested on DSH `0.3.0-rc.2`; install/config/boot + basic tool verification passed on `0.2.1-alpha.4`. The host half has no platform-specific dependency, but it has not yet been runtime-tested on Windows/macOS/Linux. Published on npm as `dsh-skill-evolver` (`npm i dsh-skill-evolver` / `dsh plugin --profile <profile> add dsh-skill-evolver`).
 
 ## What it does
 
 The plugin only performs deterministic mechanics. Whether there is a verifiable new rule and whether a skill should change remain model decisions under the `skill-self-evolve` protocol:
 
-- **Always-on trigger section**: injects `SKILL_SELF_EVOLVE` into the system prompt; at each assembly it reads the workspace `PROMPT.md`, then falls back to the packaged `assets/PROMPT.md`, then to a built-in fallback.
+- **Always-on trigger section**: injects `SKILL_SELF_EVOLVE` into the system prompt; at each assembly it reads the workspace `PROMPT.md`, then falls back to the packaged `assets/PROMPT.md`, then to a built-in fallback. Triggers cover **new content** and **new needs**: check the registry for a reusable need, and create a domain skill via Mode B when none exists instead of treating it as a one-off.
 - **Works out of the box**: the package bundles `assets/` (protocol PROMPT, learning-skill template, `skill-self-evolve` meta skill). On first load it creates any missing `registry.md`, `ledger.md`, and `<skillsRoot>/skill-self-evolve/SKILL.md`; existing files are never overwritten.
 - **`skill_evolve` tool**: `status`, `check`, `backup`, `rollback`, `scaffold`, `split`.
 - **Splittable**: one parent skill can split into multiple child skills — `split` backs up the parent, scaffolds each child and its learning ledger, and writes a routing section into the parent; the parent keeps trigger conditions, shared rules and fallback, while children carry branch content (see Mode D in `skill-self-evolve`).

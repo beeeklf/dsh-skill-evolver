@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.3 — 2026-12-26
+
+- Synced the **new-need hard trigger** into the packaged `assets/PROMPT.md` and the built-in fallback prompt: check the skill registry for recurring reusable needs, and create a domain skill via Mode B when none exists instead of only taking notes or treating it as a one-off.
+- Added tests covering the packaged prompt and the asset fallback for the new trigger text.
+- README / README_EN updated with the new trigger behavior and version.
+
 ## 0.3.2 — 2026-12-26
 
 - Published `dsh-skill-evolver@0.3.1` to npm (`latest`); removed package `private` flag.

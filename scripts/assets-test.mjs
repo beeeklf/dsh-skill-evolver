@@ -34,6 +34,7 @@ try {
   if (typeof section?.text === 'function') {
     const prompt = section.text()
     if (!/skill-self-evolve/.test(prompt)) throw new Error('prompt section should contain skill-self-evolve')
+    if (!/新需求硬触发/.test(prompt)) throw new Error('prompt section should contain new-need hard trigger')
   }
 
   const dry = await tool.execute({ action: 'scaffold', name: 'asset-test-skill', title: '资产测试', description: '测试自带模板', dryRun: true })

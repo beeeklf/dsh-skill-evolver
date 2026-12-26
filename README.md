@@ -8,13 +8,13 @@
 
 [English](README_EN.md) · 简体中文
 
-**状态：0.3.2 Alpha 预览版（alpha preview）**。已在 DSH `0.3.0-rc.2` 实测；`0.2.1-alpha.4` 已验证安装/配置/启动与基础工具。插件代码没有平台专属依赖，但尚未在 Windows/macOS/Linux 实机验证。已发布 npm：`dsh-skill-evolver`（`npm i dsh-skill-evolver` / `dsh plugin --profile <profile> add dsh-skill-evolver`）。
+**状态：0.3.3 Alpha 预览版（alpha preview）**。已在 DSH `0.3.0-rc.2` 实测；`0.2.1-alpha.4` 已验证安装/配置/启动与基础工具。插件代码没有平台专属依赖，但尚未在 Windows/macOS/Linux 实机验证。已发布 npm：`dsh-skill-evolver`（`npm i dsh-skill-evolver` / `dsh plugin --profile <profile> add dsh-skill-evolver`）。
 
 ## 它做什么
 
 插件只做机械、确定性的事；有没有可验证的新规则、要不要改 skill 仍由模型按 `skill-self-evolve` 协议判断：
 
-- **常驻触发规则**：向系统提示注入 `SKILL_SELF_EVOLVE` 段，每次装配时依次读取工作区的 `PROMPT.md`、插件包内 `assets/PROMPT.md`，两者都缺失/为空才用内置兜底。
+- **常驻触发规则**：向系统提示注入 `SKILL_SELF_EVOLVE` 段，每次装配时依次读取工作区的 `PROMPT.md`、插件包内 `assets/PROMPT.md`，两者都缺失/为空才用内置兜底。触发含**新内容**与**新需求**：新可复用需求先查 registry，缺对应 skill 时按模式 B 新建，不再只当一次性任务。
 - **开箱即用**：插件自带 `assets/`（可改写的协议版 PROMPT、学习型 skill 模板、`skill-self-evolve` 元 skill）。首次加载自动补齐缺失的 `registry.md`、`ledger.md` 与 `<skillsRoot>/skill-self-evolve/SKILL.md`；已有文件不覆盖。
 - **`skill_evolve` 工具**：`status` / `check` / `backup` / `rollback` / `scaffold` / `split` 六种操作。
 - **可拆分**：一个父 skill 可以拆成多个子 skill——`split` 会先备份父 skill，逐个生成子 skill 与学习台账，并在父 skill 写入路由表；父 skill 保留触发条件、共享规则和默认兜底，子 skill 承载各自分支内容（流程见 `skill-self-evolve` 模式 D）。

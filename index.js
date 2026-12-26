@@ -55,7 +55,8 @@ const LEDGER_TEMPLATE = `# 技能自进化 ledger
 `
 
 const FALLBACK_PROMPT = `## 技能自进化
-遇到可能改变某个 skill 做法的**新内容**（链接、文章、视频、文档、工具输出、平台更新、踩坑或反馈）时，先加载 \`skill-self-evolve\` 按协议判断：取证 → 提炼 1–3 条可验证规则 → 备份 → 最小修改 → 验证 → 记 ledger。没有可验证影响就不改 skill。不要弱化安全边界、不要动 SOUL/人设；插件或 dsh-go 托管的 skill 只写 overlay。触发由你按内容语义判断，插件不自动改写任何文件。`
+遇到可能改变某个 skill 做法的**新内容**（链接、文章、视频、文档、工具输出、平台更新、踩坑或反馈）时，先加载 \`skill-self-evolve\` 按协议判断：取证 → 提炼 1–3 条可验证规则 → 备份 → 最小修改 → 验证 → 记 ledger。没有可验证影响就不改 skill。不要弱化安全边界、不要动 SOUL/人设；插件或 dsh-go 托管的 skill 只写 overlay。触发由你按内容语义判断，插件不自动改写任何文件。
+**新需求硬触发**：同一类可复用操作/需求反复出现或用户要长期用，先查 registry 有没有对应 skill；没有就按模式 B 新建领域 skill，不要只写笔记或当一次性任务；已有就按模式 A 判断要不要改规则。`
 
 function readPromptText(file, source) {
   try {

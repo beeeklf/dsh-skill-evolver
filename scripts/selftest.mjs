@@ -291,6 +291,7 @@ try {
   assert.equal(result.files.metaSkill, true)
   assert.equal(result.errors.length, 0)
   assert.match(fallback.section.text(), /技能自进化/)
+  assert.match(fallback.section.text(), /新需求硬触发/)
 
   console.log('SELFTEST_OK')
 } finally {
