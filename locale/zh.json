@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "技能自进化",
+    "description": "提供全局常驻的触发规则，以及用于备份、校验和生成学习型技能的本地文件工具。",
+    "detail": "docs/DETAIL.md"
+  }
+}

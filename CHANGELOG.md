@@ -1,0 +1,33 @@
+# Changelog
+
+## 0.2.3 — 2026-12-26
+
+- Renamed the package from the local placeholder `@local/dsh-skill-evolve` to the public name `dsh-skill-evolver` (unclaimed on npm as of 2026-12-26).
+- Updated the Cordis patch, README/English README title & tagline, package description, and local profile link references.
+- Tightened the README/English README opening into a single release intro.
+- No runtime behavior change; requires reload/restart to take effect.
+
+## 0.2.2 — 2026-12-26
+
+- Added `skill_evolve` `rollback`: restore a skill's `SKILL.md` from its latest backup (or a named backup file), snapshotting the current state first. Managed skills are read-only and rejected. Backup filenames are validated against path traversal.
+- Self-tests cover rollback default/named restore, managed read-only, missing/traversal paths, invalid skill names, and prompt fallback when the prompt file is absent.
+- Needs reload/restart to take effect.
+
+## 0.2.1 — 2026-12-26
+
+- PC portability: removed hard-coded local paths from `cordis.patch.yml`; default paths now resolve via `DSH_HOME` / `DSH_WORKSPACE` / `DSH_SKILLS_ROOT` and `node:path`.
+- Docs: bilingual README, PC compatibility notes, repository layout, install notes; package keywords and `files` updated.
+- Added `CHANGELOG.md`, `.gitignore`, and `.github/workflows/test.yml`.
+- Runtime behavior unchanged from 0.2.0; needs reload/restart to take effect.
+
+## 0.2.0 — 2026-12-26
+
+Three self-evolution rounds:
+
+- Round 1 — portability: environment-based defaults, config normalization, README/LICENSE/docs.
+- Round 2 — robustness: safe file reads, `status` error list, unreadable `SKILL.md` warnings, accurate backup `removed` / `removeFailed` reporting.
+- Round 3 — verification: `scripts/selftest.mjs`, `npm test`, compatibility docs, version 0.1.0 → 0.2.0.
+
+## 0.1.0 — 2026-12-24
+
+- Initial local version: system prompt section + `skill_evolve` (`status`, `check`, `backup`, `scaffold`).
