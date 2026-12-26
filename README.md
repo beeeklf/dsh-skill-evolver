@@ -16,6 +16,7 @@
 
 - **常驻触发规则**：向系统提示注入 `SKILL_SELF_EVOLVE` 段，每次装配时读取 `PROMPT.md`，缺失/为空才用内置兜底。
 - **`skill_evolve` 工具**：`status` / `check` / `backup` / `rollback` / `scaffold` 五种操作。
+- **可拆分**：一个父 skill 可以拆成多个子 skill——父 skill 保留触发条件、共享规则和对子 skill 的路由，子 skill 用 `scaffold` 逐个生成并承载各自分支内容（工作流见 `skill-self-evolve` 模式 D）。
 - **可追溯**：每次改动先备份（每个 skill 保留最新 2 份），改完校验，并要求记 `ledger.md`。
 - **只读托管 skill**：带 `dsh-go:managed` 的 skill 由 dsh-go 维护，规则只写 `notes/skill-evolution/overlays/`。
 - **不自动改写**：不判断语义、不动 SOUL/人设、不改 profile、不创建定时任务。

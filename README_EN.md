@@ -16,6 +16,7 @@ The plugin only performs deterministic mechanics. Whether there is a verifiable 
 
 - **Always-on trigger section**: injects `SKILL_SELF_EVOLVE` into the system prompt; the text is read from `PROMPT.md` at each assembly (with a built-in fallback if missing/empty).
 - **`skill_evolve` tool**: `status`, `check`, `backup`, `rollback`, `scaffold`.
+- **Splittable**: one parent skill can split into multiple child skills — the parent keeps its trigger conditions, shared rules and routing to the children, while each child is scaffolded for one branch (see Mode D in `skill-self-evolve`).
 - **Traceability**: back up before edits (latest 2 copies per skill), verify after edits, and record the change in `ledger.md`.
 - **Read-only managed skills**: skills marked `dsh-go:managed` keep their rules in `notes/skill-evolution/overlays/`.
 - **No automatic rewriting**: no semantic judgment, no SOUL/persona edits, no profile edits, no scheduled tasks.

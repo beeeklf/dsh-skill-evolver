@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Docs: document splitting a parent skill into multiple child skills (Mode D in `skill-self-evolve`, plus README / README_EN / docs/DETAIL.md).
+
 ## 0.2.3 — 2026-12-26
 
 - Renamed the package from the local placeholder `@local/dsh-skill-evolve` to the public name `dsh-skill-evolver` (unclaimed on npm as of 2026-12-26).

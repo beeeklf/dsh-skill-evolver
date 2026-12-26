@@ -17,6 +17,10 @@
 - `skill_evolve { "action": "scaffold", "name": "my-skill", "title": "标题", "description": "一句话用途", "dryRun": true }`：
   按 `TEMPLATE-SKILL.md` 生成学习型 skill 与台账；`dryRun: true` 只校验不写盘。
 
+## 父 skill 拆分为多个子 skill
+
+工具不提供单独的 split 命令；用 `scaffold` 逐个生成子 skill，再把父 skill 改成路由（保留触发条件、共享规则、边界和默认兜底），子 skill 承载各自分支的内容。拆分前先备份父 skill；`registry.md` 中每个子 skill 单独登记并注明父级；拆分后跑 `check`。完整步骤见 `skill-self-evolve` 的模式 D。
+
 ## 配置
 
 `apply(ctx, config)` 的三个路径配置（`workspaceRoot`、`skillsRoot`、`promptFile`）都有默认值，
