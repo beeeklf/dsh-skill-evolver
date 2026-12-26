@@ -8,13 +8,14 @@
 
 [简体中文](README.md) · English
 
-**Status: 0.3.0 alpha preview.** Fully tested on DSH `0.3.0-rc.2`; install/config/boot verified on `0.2.1-alpha.4`. The host half has no platform-specific dependency, but it has not yet been runtime-tested on Windows/macOS/Linux. Not published to npm yet; the public package name is `dsh-skill-evolver` (confirmed unclaimed on npm).
+**Status: 0.3.1 alpha preview.** Fully tested on DSH `0.3.0-rc.2`; install/config/boot verified on `0.2.1-alpha.4`. The host half has no platform-specific dependency, but it has not yet been runtime-tested on Windows/macOS/Linux. Not published to npm yet; the public package name is `dsh-skill-evolver` (confirmed unclaimed on npm).
 
 ## What it does
 
 The plugin only performs deterministic mechanics. Whether there is a verifiable new rule and whether a skill should change remain model decisions under the `skill-self-evolve` protocol:
 
-- **Always-on trigger section**: injects `SKILL_SELF_EVOLVE` into the system prompt; the text is read from `PROMPT.md` at each assembly (with a built-in fallback if missing/empty).
+- **Always-on trigger section**: injects `SKILL_SELF_EVOLVE` into the system prompt; at each assembly it reads the workspace `PROMPT.md`, then falls back to the packaged `assets/PROMPT.md`, then to a built-in fallback.
+- **Works out of the box**: the package bundles `assets/` (protocol PROMPT, learning-skill template, `skill-self-evolve` meta skill). On first load it creates any missing `registry.md`, `ledger.md`, and `<skillsRoot>/skill-self-evolve/SKILL.md`; existing files are never overwritten.
 - **`skill_evolve` tool**: `status`, `check`, `backup`, `rollback`, `scaffold`, `split`.
 - **Splittable**: one parent skill can split into multiple child skills — `split` backs up the parent, scaffolds each child and its learning ledger, and writes a routing section into the parent; the parent keeps trigger conditions, shared rules and fallback, while children carry branch content (see Mode D in `skill-self-evolve`).
 - **Traceability**: back up before edits (latest 2 copies per skill), verify after edits, and record the change in `ledger.md`.
@@ -63,7 +64,7 @@ The packaged `cordis.patch.yml` contains no machine-specific paths. To customize
 | `check` | Frontmatter, editable skills' `## 自进化` section, registry coverage, ledger header, template placeholders, managed warnings |
 | `backup` | Back up a `SKILL.md`, keeping the latest 2 per skill; accurately reports `kept` / `removed` / `removeFailed` |
 | `rollback` | Restore a `SKILL.md` from a backup (latest by default; pass `backup` to pick a file); snapshots the current state first; managed skills are read-only |
-| `scaffold` | Create a learning skill and ledger from `TEMPLATE-SKILL.md`; `dryRun: true` validates without writing |
+| `scaffold` | Create a learning skill and ledger from the template (workspace `TEMPLATE-SKILL.md` first, else the packaged `assets/TEMPLATE-SKILL.md`); `dryRun: true` validates without writing |
 | `split` | Split a parent skill into multiple child skills: pass `children` as `[{name, title, description}]`; backs up the parent, scaffolds each child and its ledger, writes `## 子 skill（路由）` into the parent, rolls back on write failure; `dryRun: true` validates without writing |
 
 ## Protocol files
@@ -77,6 +78,8 @@ Default locations:
 - `<workspaceRoot>/notes/skill-evolution/overlays/`
 
 The protocol itself lives in the `skill-self-evolve` skill's `SKILL.md` (usually `<skillsRoot>/skill-self-evolve/SKILL.md`).
+
+The package bundles `assets/PROMPT.md`, `assets/TEMPLATE-SKILL.md`, and `assets/skill-self-evolve/SKILL.md`: a missing workspace PROMPT/TEMPLATE falls back to the packaged copy, and first load creates any missing registry, ledger, and meta skill without overwriting existing files.
 
 ## PC compatibility
 
@@ -92,13 +95,14 @@ The protocol itself lives in the `skill-self-evolve` skill's `SKILL.md` (usually
 npm test
 ```
 
-The self-test uses temporary directories and never touches real skills/registry/ledger. See CI in `.github/workflows/test.yml`.
+The self-test uses temporary directories and never touches real skills/registry/ledger; `npm test` runs `selftest.mjs` followed by `assets-test.mjs` in a clean environment. See CI in `.github/workflows/test.yml`.
 
 ## Repository layout
 
 ```text
 .
 ├── index.js                  # Cordis host plugin: prompt section + skill_evolve tool
+├── assets/                   # Packaged protocol/template/meta skill (fallback and bootstrap)
 ├── cordis.patch.yml          # Bundle entry (no machine-specific paths)
 ├── package.json
 ├── locale/                   # Plugin list names/descriptions (zh/en)
@@ -106,6 +110,7 @@ The self-test uses temporary directories and never touches real skills/registry/
 │   ├── DETAIL.md             # Usage and boundaries
 │   └── COMPATIBILITY.md      # Compatibility matrix and verification steps
 ├── scripts/selftest.mjs      # Dependency-free self-test
+├── scripts/assets-test.mjs   # Clean-environment assets acceptance test
 ├── .github/workflows/test.yml
 ├── README.md / README_EN.md
 ├── CHANGELOG.md

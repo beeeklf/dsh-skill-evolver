@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.1 — 2026-12-26
+
+- Bundled protocol assets (`assets/PROMPT.md`, `assets/TEMPLATE-SKILL.md`, `assets/skill-self-evolve/SKILL.md`) and added `assets` to package `files`.
+- Prompt and template resolution now fall back to packaged assets; `apply` bootstraps missing `registry.md`, `ledger.md`, and the meta skill from packaged assets without overwriting existing files.
+- Added clean-environment `scripts/assets-test.mjs`; `npm test` runs selftest + assets-test; selftest now expects asset fallback in an empty workspace.
+- Docs updated for bundled assets and first-run bootstrap.
+
 ## Unreleased
 
 - Added `scripts/compat-test.mjs` (`npm run test:compat`): one-command cross-version install / config / web-boot / selftest check.

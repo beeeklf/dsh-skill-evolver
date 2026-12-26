@@ -284,7 +284,11 @@ try {
 
   const fallback = loadTool({ workspaceRoot: join(root, 'fallback-workspace'), skillsRoot: join(root, 'empty-skills') })
   result = await fallback.tool.execute({ action: 'status' })
-  assert.equal(result.promptSource, 'fallback')
+  assert.equal(result.promptSource, 'asset')
+  assert.equal(result.files.templateSource, 'asset')
+  assert.equal(result.files.registry, true)
+  assert.equal(result.files.ledger, true)
+  assert.equal(result.files.metaSkill, true)
   assert.equal(result.errors.length, 0)
   assert.match(fallback.section.text(), /技能自进化/)
 

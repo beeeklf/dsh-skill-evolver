@@ -8,13 +8,14 @@
 
 [English](README_EN.md) · 简体中文
 
-**状态：0.3.0 Alpha 预览版（alpha preview）**。已在 DSH `0.3.0-rc.2` 实测；插件代码没有平台专属依赖，但尚未在 Windows/macOS/Linux 实机验证。npm 尚未发布；公开包名已定为 `dsh-skill-evolver`（已在 npm 确认未占用）。
+**状态：0.3.1 Alpha 预览版（alpha preview）**。已在 DSH `0.3.0-rc.2` 实测；插件代码没有平台专属依赖，但尚未在 Windows/macOS/Linux 实机验证。npm 尚未发布；公开包名已定为 `dsh-skill-evolver`（已在 npm 确认未占用）。
 
 ## 它做什么
 
 插件只做机械、确定性的事；有没有可验证的新规则、要不要改 skill 仍由模型按 `skill-self-evolve` 协议判断：
 
-- **常驻触发规则**：向系统提示注入 `SKILL_SELF_EVOLVE` 段，每次装配时读取 `PROMPT.md`，缺失/为空才用内置兜底。
+- **常驻触发规则**：向系统提示注入 `SKILL_SELF_EVOLVE` 段，每次装配时依次读取工作区的 `PROMPT.md`、插件包内 `assets/PROMPT.md`，两者都缺失/为空才用内置兜底。
+- **开箱即用**：插件自带 `assets/`（可改写的协议版 PROMPT、学习型 skill 模板、`skill-self-evolve` 元 skill）。首次加载自动补齐缺失的 `registry.md`、`ledger.md` 与 `<skillsRoot>/skill-self-evolve/SKILL.md`；已有文件不覆盖。
 - **`skill_evolve` 工具**：`status` / `check` / `backup` / `rollback` / `scaffold` / `split` 六种操作。
 - **可拆分**：一个父 skill 可以拆成多个子 skill——`split` 会先备份父 skill，逐个生成子 skill 与学习台账，并在父 skill 写入路由表；父 skill 保留触发条件、共享规则和默认兜底，子 skill 承载各自分支内容（流程见 `skill-self-evolve` 模式 D）。
 - **可追溯**：每次改动先备份（每个 skill 保留最新 2 份），改完校验，并要求记 `ledger.md`。
@@ -63,7 +64,7 @@ dsh plugin --profile web add <包名或仓库地址>
 | `check` | frontmatter、可编辑 skill 的 `## 自进化` 节、registry 覆盖、ledger 表头、模板占位符、托管警告 |
 | `backup` | 备份指定 `SKILL.md`，每个 skill 只保留最新 2 份；准确报告 `kept` / `removed` / `removeFailed` |
 | `rollback` | 从备份恢复指定 `SKILL.md`（缺省最新一份，可用 `backup` 指定文件名）；恢复前自动备份当前状态，托管 skill 只读 |
-| `scaffold` | 按 `TEMPLATE-SKILL.md` 生成学习型 skill 与台账；`dryRun: true` 只校验不写盘 |
+| `scaffold` | 按模板（工作区 `TEMPLATE-SKILL.md` 优先，缺失回落包内 `assets/TEMPLATE-SKILL.md`）生成学习型 skill 与台账；`dryRun: true` 只校验不写盘 |
 | `split` | 把指定父 skill 拆成多个子 skill：`children` 传 `[{name, title, description}]`；逐个生成子 skill 与台账，并给父 skill 写入「子 skill（路由）」；先备份父 skill，失败自动回滚；`dryRun: true` 只校验不写盘 |
 
 ## 协议文件
@@ -77,6 +78,8 @@ dsh plugin --profile web add <包名或仓库地址>
 - `<workspaceRoot>/notes/skill-evolution/overlays/`
 
 协议本体在 `skill-self-evolve` skill 的 `SKILL.md`（通常在 `<skillsRoot>/skill-self-evolve/SKILL.md`）。
+
+插件包自带 `assets/PROMPT.md`、`assets/TEMPLATE-SKILL.md` 和 `assets/skill-self-evolve/SKILL.md`：工作区的 PROMPT/TEMPLATE 缺失时自动回落到包内版本；首次加载自动补齐缺失的 registry、ledger 和元 skill（不覆盖已有文件）。
 
 ## PC 端兼容
 
@@ -92,13 +95,14 @@ dsh plugin --profile web add <包名或仓库地址>
 npm test
 ```
 
-自测使用临时目录，不会碰真实 skill/registry/ledger。CI 见 `.github/workflows/test.yml`。
+自测使用临时目录，不会碰真实 skill/registry/ledger；`npm test` 会依次跑 `selftest.mjs` 和干净环境的 `assets-test.mjs`。CI 见 `.github/workflows/test.yml`。
 
 ## 仓库结构
 
 ```text
 .
 ├── index.js                  # Cordis host 插件：提示段 + skill_evolve 工具
+├── assets/                   # 随包协议/模板/元 skill（缺省回落与首次补齐）
 ├── cordis.patch.yml          # bundle 注入入口（无本机路径）
 ├── package.json
 ├── locale/                   # 插件列表的中英文名称/描述
@@ -106,6 +110,7 @@ npm test
 │   ├── DETAIL.md             # 使用与边界
 │   └── COMPATIBILITY.md      # 兼容性矩阵与验证步骤
 ├── scripts/selftest.mjs      # 无依赖自测
+├── scripts/assets-test.mjs   # 干净环境自带资产验收
 ├── .github/workflows/test.yml
 ├── README.md / README_EN.md
 ├── CHANGELOG.md

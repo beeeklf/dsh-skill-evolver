@@ -1,8 +1,8 @@
 {
   "name": "dsh-skill-evolver",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "private": true,
-  "description": "dsh-skill-evolver — self-evolving skills for DeepSeek Harness: deterministic status, check, backup, rollback, scaffold and parent→child split tools (dryRun, registry/ledger, read-only managed skills).",
+  "description": "dsh-skill-evolver — self-evolving skills for DeepSeek Harness: deterministic status, check, backup, rollback, scaffold and parent→child split tools, with bundled protocol assets, auto-initialized workspace files, dryRun, registry/ledger and read-only managed skills.",
   "license": "MIT",
   "type": "module",
   "main": "index.js",
@@ -13,6 +13,7 @@
     "./icon": "./icon.svg"
   },
   "files": [
+    "assets",
     "index.js",
     "cordis.patch.yml",
     "locale/*.json",
@@ -32,7 +33,7 @@
     "ai-agents"
   ],
   "scripts": {
-    "test": "node scripts/selftest.mjs",
+    "test": "node scripts/selftest.mjs && node scripts/assets-test.mjs",
     "test:compat": "node scripts/compat-test.mjs"
   },
   "engines": {

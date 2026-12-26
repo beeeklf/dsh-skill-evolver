@@ -21,6 +21,7 @@ import {
 } from 'node:fs'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 export const name = 'dsh-skill-evolve'
 export const inject = ['systemPrompt', 'tools']
@@ -34,22 +35,94 @@ const DEFAULTS = {
 
 const NAME_RE = /^[a-z0-9][a-z0-9-]*$/
 const PROMPT_MAX_CHARS = 6000
+const PLUGIN_DIR = dirname(fileURLToPath(import.meta.url))
+const ASSETS_DIR = join(PLUGIN_DIR, 'assets')
+const ASSET_PROMPT = join(ASSETS_DIR, 'PROMPT.md')
+const ASSET_TEMPLATE = join(ASSETS_DIR, 'TEMPLATE-SKILL.md')
+const ASSET_META_SKILL = join(ASSETS_DIR, 'skill-self-evolve', 'SKILL.md')
+const REGISTRY_TEMPLATE = `# 技能自进化 registry
+
+> 每个 skill 一行：名字 | 归属 | 用途 | 依据/落点 | 登记
+
+| skill | 归属 | 用途 | 依据/落点 | 登记 |
+|---|---|---|---|---|
+| skill-self-evolve | 元技能 | 技能自进化协议 | 插件自带 | 初始化 |
+`
+const LEDGER_TEMPLATE = `# 技能自进化 ledger
+
+| 日期时间 | skill | 模式 | 来源 | 规则摘要 | 改动文件 | 验证 | 回滚 | 触发 |
+|---|---|---|---|---|---|---|---|---|
+`
 
 const FALLBACK_PROMPT = `## 技能自进化
 遇到可能改变某个 skill 做法的**新内容**（链接、文章、视频、文档、工具输出、平台更新、踩坑或反馈）时，先加载 \`skill-self-evolve\` 按协议判断：取证 → 提炼 1–3 条可验证规则 → 备份 → 最小修改 → 验证 → 记 ledger。没有可验证影响就不改 skill。不要弱化安全边界、不要动 SOUL/人设；插件或 dsh-go 托管的 skill 只写 overlay。触发由你按内容语义判断，插件不自动改写任何文件。`
 
-function readPromptState(file) {
+function readPromptText(file, source) {
   try {
     const raw = readFileSync(file, 'utf8').trim()
-    if (!raw) return { text: FALLBACK_PROMPT, source: 'fallback', error: 'empty prompt file' }
-    return {
-      text: raw.length > PROMPT_MAX_CHARS ? `${raw.slice(0, PROMPT_MAX_CHARS)}\n…(truncated)` : raw,
-      source: 'file',
-      error: null,
-    }
+    if (!raw) return { text: '', source, file, error: `empty prompt file: ${file}` }
+    return { text: raw, source, file, error: null }
   } catch (error) {
-    return { text: FALLBACK_PROMPT, source: 'fallback', error: String(error?.message ?? error) }
+    return { text: '', source, file, error: String(error?.message ?? error) }
   }
+}
+
+function promptStateOf(settings) {
+  const candidates = [
+    { file: settings.promptFile, source: 'file' },
+    { file: ASSET_PROMPT, source: 'asset' },
+  ]
+  const errors = []
+  for (const candidate of candidates) {
+    if (!candidate.file) continue
+    const state = readPromptText(candidate.file, candidate.source)
+    if (state.text) {
+      return {
+        text: state.text.length > PROMPT_MAX_CHARS ? `${state.text.slice(0, PROMPT_MAX_CHARS)}\n…(truncated)` : state.text,
+        source: state.source,
+        file: state.file,
+        error: errors.length ? errors.join('; ') : null,
+      }
+    }
+    errors.push(state.error)
+  }
+  return { text: FALLBACK_PROMPT, source: 'fallback', file: null, error: errors.join('; ') }
+}
+
+function templateSourceOf(settings) {
+  const workspaceTemplate = join(settings.workspaceRoot, 'notes/skill-evolution/TEMPLATE-SKILL.md')
+  if (existsSync(workspaceTemplate)) return { file: workspaceTemplate, source: 'workspace' }
+  if (existsSync(ASSET_TEMPLATE)) return { file: ASSET_TEMPLATE, source: 'asset' }
+  return { file: workspaceTemplate, source: 'missing' }
+}
+
+function bootstrapOf(settings) {
+  const created = []
+  const errors = []
+  const ensureFile = (file, content) => {
+    if (existsSync(file)) return
+    try {
+      mkdirSync(dirname(file), { recursive: true })
+      writeFileSync(file, content, { encoding: 'utf8', flag: 'wx' })
+      created.push(file)
+    } catch (error) {
+      if (error?.code !== 'EEXIST') errors.push(`${file}: ${String(error?.message ?? error)}`)
+    }
+  }
+  ensureFile(join(settings.workspaceRoot, 'notes/skill-evolution/registry.md'), REGISTRY_TEMPLATE)
+  ensureFile(join(settings.workspaceRoot, 'notes/skill-evolution/ledger.md'), LEDGER_TEMPLATE)
+  const metaFile = join(settings.skillsRoot, 'skill-self-evolve', 'SKILL.md')
+  if (!existsSync(metaFile)) {
+    try {
+      const asset = readFileSync(ASSET_META_SKILL, 'utf8')
+      mkdirSync(dirname(metaFile), { recursive: true })
+      writeFileSync(metaFile, asset, { encoding: 'utf8', flag: 'wx' })
+      created.push(metaFile)
+    } catch (error) {
+      if (error?.code !== 'EEXIST') errors.push(`${metaFile}: ${String(error?.message ?? error)}`)
+    }
+  }
+  return { created, errors }
 }
 
 function safeReadText(file) {
@@ -177,25 +250,28 @@ function statusOf(settings) {
   const managed = skills.filter((skill) => skill.managed)
   const registryFile = join(settings.workspaceRoot, 'notes/skill-evolution/registry.md')
   const ledgerFile = join(settings.workspaceRoot, 'notes/skill-evolution/ledger.md')
-  const templateFile = join(settings.workspaceRoot, 'notes/skill-evolution/TEMPLATE-SKILL.md')
+  const templateState = templateSourceOf(settings)
   const errors = []
   const registry = existsSync(registryFile) ? safeReadText(registryFile) : { text: '', error: null }
   const ledger = existsSync(ledgerFile) ? safeReadText(ledgerFile) : { text: '', error: null }
   if (registry.error) errors.push(`registry read failed: ${registry.error}`)
   if (ledger.error) errors.push(`ledger read failed: ${ledger.error}`)
-  const promptState = readPromptState(settings.promptFile)
+  const promptState = promptStateOf(settings)
   return {
     ok: true,
     action: 'status',
     workspaceRoot: settings.workspaceRoot,
     skillsRoot: settings.skillsRoot,
-    promptFile: settings.promptFile,
+    promptFile: promptState.file ?? settings.promptFile,
     promptSource: promptState.source,
     promptChars: promptState.text.length,
+    templateSource: templateState.source,
+    bootstrap: settings.bootstrap ?? null,
     files: {
       registry: existsSync(registryFile),
       ledger: existsSync(ledgerFile),
-      template: existsSync(templateFile),
+      template: templateState.source !== 'missing',
+      templateSource: templateState.source,
       metaSkill: existsSync(join(settings.skillsRoot, 'skill-self-evolve', 'SKILL.md')),
     },
     skills: {
@@ -219,8 +295,8 @@ function checkOf(settings) {
   }
   const registryFile = join(settings.workspaceRoot, 'notes/skill-evolution/registry.md')
   const ledgerFile = join(settings.workspaceRoot, 'notes/skill-evolution/ledger.md')
-  const templateFile = join(settings.workspaceRoot, 'notes/skill-evolution/TEMPLATE-SKILL.md')
-  const promptState = readPromptState(settings.promptFile)
+  const templateState = templateSourceOf(settings)
+  const promptState = promptStateOf(settings)
   const skills = discoverSkills(settings.skillsRoot)
   const editable = skills.filter((skill) => !skill.managed)
   const managed = skills.filter((skill) => skill.managed)
@@ -229,10 +305,10 @@ function checkOf(settings) {
     warnings.push(`SKILL.md read failed: ${unreadable.map((skill) => `${skill.dirName} (${skill.readError})`).join(', ')}`)
   }
 
-  add('prompt file', promptState.source === 'file' && /skill-self-evolve/.test(promptState.text), promptState.error ?? 'ok')
+  add('prompt file', promptState.source !== 'fallback' && /skill-self-evolve/.test(promptState.text), promptState.error ? `${promptState.source}: ${promptState.error}` : `${promptState.source}: ${promptState.file}`)
   add('registry file', existsSync(registryFile), registryFile)
   add('ledger file', existsSync(ledgerFile), ledgerFile)
-  add('template file', existsSync(templateFile), templateFile)
+  add('template file', templateState.source !== 'missing', `${templateState.source}: ${templateState.file}`)
 
   const metaExists = skills.some((skill) => skill.dirName === 'skill-self-evolve' || skill.id === 'skill-self-evolve')
   add('meta skill', metaExists, 'skill-self-evolve')
@@ -265,8 +341,8 @@ function checkOf(settings) {
 
   let templateOk = false
   let templateText = ''
-  if (existsSync(templateFile)) {
-    const template = safeReadText(templateFile)
+  if (templateState.source !== 'missing') {
+    const template = safeReadText(templateState.file)
     if (template.error) warnings.push(`template read failed: ${template.error}`)
     else {
       templateText = template.text
@@ -399,10 +475,10 @@ function renderSkillFromTemplate(settings, skillName, title, description) {
   const skillFile = join(skillDir, 'SKILL.md')
   const learningRoot = join(settings.workspaceRoot, 'notes/skill-learning')
   const ledgerFile = join(learningRoot, `${skillName}.md`)
-  const templateFile = join(settings.workspaceRoot, 'notes/skill-evolution/TEMPLATE-SKILL.md')
-  if (!existsSync(templateFile)) return { error: `template not found: ${templateFile}` }
+  const templateState = templateSourceOf(settings)
+  if (templateState.source === 'missing') return { error: `template not found: ${templateState.file}` }
   const ledgerRelative = `notes/skill-learning/${skillName}.md`
-  const template = readFileSync(templateFile, 'utf8')
+  const template = readFileSync(templateState.file, 'utf8')
   const skillContent = template
     .replaceAll('{{name}}', skillName)
     .replaceAll('{{title}}', title)
@@ -579,14 +655,14 @@ function scaffoldOf(settings, args) {
   const skillFile = join(skillDir, 'SKILL.md')
   const learningRoot = join(settings.workspaceRoot, 'notes/skill-learning')
   const ledgerFile = join(learningRoot, `${skillName}.md`)
-  const templateFile = join(settings.workspaceRoot, 'notes/skill-evolution/TEMPLATE-SKILL.md')
   if (existsSync(skillDir) || existsSync(skillFile) || existsSync(ledgerFile)) {
     return { ok: false, action: 'scaffold', error: 'target skill or learning ledger already exists' }
   }
-  if (!existsSync(templateFile)) return { ok: false, action: 'scaffold', error: `template not found: ${templateFile}` }
+  const templateState = templateSourceOf(settings)
+  if (templateState.source === 'missing') return { ok: false, action: 'scaffold', error: `template not found: ${templateState.file}` }
 
   const ledgerRelative = `notes/skill-learning/${skillName}.md`
-  const template = readFileSync(templateFile, 'utf8')
+  const template = readFileSync(templateState.file, 'utf8')
   const skillContent = template
     .replaceAll('{{name}}', skillName)
     .replaceAll('{{title}}', title)
@@ -706,11 +782,12 @@ function makeTool(settings) {
 
 export function apply(ctx, config = {}) {
   const settings = normalizeSettings(config)
+  settings.bootstrap = bootstrapOf(settings)
   ctx.effect(() => ctx.systemPrompt.section({
     name: 'SKILL_SELF_EVOLVE',
     order: 5900,
     interpolate: false,
-    text: () => readPromptState(settings.promptFile).text,
+    text: () => promptStateOf(settings).text,
     retirement: 'The skill self-evolution trigger rule is no longer active.',
   }))
   ctx.effect(() => ctx.tools.register(makeTool(settings)))

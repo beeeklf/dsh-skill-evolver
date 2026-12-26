@@ -3,7 +3,7 @@
 这个插件只做两件事：
 
 1. 在系统提示里加入常驻规则段 `SKILL_SELF_EVOLVE`，每次装配提示词时读取
-   `<workspaceRoot>/notes/skill-evolution/PROMPT.md`；文件缺失或为空时才用内置兜底文案。
+   `<workspaceRoot>/notes/skill-evolution/PROMPT.md`，缺失或为空时回落到包内 `assets/PROMPT.md`，仍缺失才用内置兜底文案。
 2. 注册宿主工具 `skill_evolve`，把备份、校验和新学习型 skill 脚手架做成确定性操作。
 
 ## 用法
@@ -15,7 +15,7 @@
 - `skill_evolve { "action": "rollback", "skill": "pet-theme" }`：从最新备份恢复；可用 `backup` 指定备份文件名。
   恢复前会先备份当前状态；带 `dsh-go:managed` 的 skill 只读，拒绝恢复。
 - `skill_evolve { "action": "scaffold", "name": "my-skill", "title": "标题", "description": "一句话用途", "dryRun": true }`：
-  按 `TEMPLATE-SKILL.md` 生成学习型 skill 与台账；`dryRun: true` 只校验不写盘。
+  按模板（工作区 `TEMPLATE-SKILL.md` 优先，缺失回落包内 `assets/TEMPLATE-SKILL.md`）生成学习型 skill 与台账；`dryRun: true` 只校验不写盘。
 - `skill_evolve { "action": "split", "skill": "parent-skill", "children": [{ "name": "child-a", "title": "标题", "description": "一句话用途" }], "dryRun": true }`：
   把父 skill 拆成多个子 skill：先备份父 skill，逐个按模板生成子 skill 与学习台账，并给父 skill 写入 `## 子 skill（路由）` 节；子 skill 写入失败时回滚本次已写文件并恢复父 skill；托管 skill 只读，拒绝拆分。
 
@@ -28,6 +28,8 @@
 `apply(ctx, config)` 的三个路径配置（`workspaceRoot`、`skillsRoot`、`promptFile`）都有默认值，
 见 README 的配置表；可按需在插件条目的 `config` 中覆盖。`cordis.patch.yml` 不带本机路径。配置文件缺失或异常时
 `skill_evolve status/check` 会报告，而不是静默通过。
+
+首次加载时插件会自动补齐缺失的 `notes/skill-evolution/registry.md`、`notes/skill-evolution/ledger.md` 和 `<skillsRoot>/skill-self-evolve/SKILL.md`（从包内 `assets/` 复制；已有文件不覆盖）。写入失败会记入 status/check 的 errors/warnings。
 
 ## 边界
 
