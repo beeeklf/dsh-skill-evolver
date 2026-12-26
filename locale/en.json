@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Skill self-evolution",
+    "description": "Adds an always-on trigger rule and a local-file tool for backing up, checking, and scaffolding self-evolving skills.",
+    "detail": "docs/DETAIL.md"
+  }
+}

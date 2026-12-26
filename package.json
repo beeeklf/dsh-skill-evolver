@@ -1,0 +1,46 @@
+{
+  "name": "dsh-skill-evolver",
+  "version": "0.2.3",
+  "private": true,
+  "description": "dsh-skill-evolver — let your skills evolve themselves: deterministic backup/check/rollback/scaffold tools for DeepSeek Harness.",
+  "license": "MIT",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "README.md",
+    "README_EN.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "scripts"
+  ],
+  "keywords": [
+    "deepseek-harness",
+    "dsh-plugin",
+    "skill-evolution",
+    "agent-skills",
+    "ai-agents"
+  ],
+  "scripts": {
+    "test": "node scripts/selftest.mjs"
+  },
+  "engines": {
+    "dsh": ">=0.3.0-rc.2",
+    "node": ">=22"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}
