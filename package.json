@@ -1,6 +1,6 @@
 {
   "name": "dsh-skill-evolver",
-  "version": "0.2.3",
+  "version": "0.3.0",
   "private": true,
   "description": "dsh-skill-evolver — let your skills evolve themselves: deterministic backup/check/rollback/scaffold tools for DeepSeek Harness.",
   "license": "MIT",

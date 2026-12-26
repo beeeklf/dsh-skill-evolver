@@ -6,6 +6,7 @@
 |---|---|---|
 | 0.2.1 | DSH 0.3.0-rc.2，Android proot | 安装；`skill_evolve status/check` 通过；`npm test` 通过 |
 | 0.2.3 | DSH 0.3.0-rc.2，Android proot | 换名后重启加载；真实 skill 回滚演练（备份 → 注入测试标记 → rollback → sha256 与原文一致、标记消失）；`npm pack` 解包到干净临时目录安装，import 与 selftest 通过；全新临时 `DSH_HOME` 里 `dsh plugin --profile fresh add <tgz>` 初始化 profile 成功，`--dump-config` 含 `skill-evolve / dsh-skill-evolver`，profile 内 import 0.2.3 与 selftest 通过（未启动该 profile 的完整 App/Web 进程）；`npm test SELFTEST_OK` |
+| 0.3.0 | DSH 0.3.0-rc.2，Android proot | 重启后 `skill_evolve split` 动作已加载，dryRun 通过且不落盘；真实父 skill 拆分演练（拆出 2 个子 skill）；`skill_evolve check` 全部 ok；`npm test SELFTEST_OK` |
 
 ## PC 端（Desktop / CLI / Web）
 
