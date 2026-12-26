@@ -35,7 +35,7 @@
     "test": "node scripts/selftest.mjs"
   },
   "engines": {
-    "dsh": ">=0.3.0-rc.2",
+    "dsh": ">=0.2.1-alpha.4",
     "node": ">=22"
   },
   "dsh": {

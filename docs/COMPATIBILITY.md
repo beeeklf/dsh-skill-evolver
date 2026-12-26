@@ -6,6 +6,7 @@
 |---|---|---|
 | 0.2.1 | DSH 0.3.0-rc.2，Android proot | 安装；`skill_evolve status/check` 通过；`npm test` 通过 |
 | 0.2.3 | DSH 0.3.0-rc.2，Android proot | 换名后重启加载；真实 skill 回滚演练（备份 → 注入测试标记 → rollback → sha256 与原文一致、标记消失）；`npm pack` 解包到干净临时目录安装，import 与 selftest 通过；全新临时 `DSH_HOME` 里 `dsh plugin --profile fresh add <tgz>` 初始化 profile 成功，`--dump-config` 含 `skill-evolve / dsh-skill-evolver`，profile 内 import 0.2.3 与 selftest 通过（未启动该 profile 的完整 App/Web 进程）；`npm test SELFTEST_OK` |
+| 0.3.0 | DSH 0.2.1-alpha.4，干净的临时 DSH_HOME（Linux/Android proot） | `dsh plugin --profile fresh add <tgz>` 安装成功；`--dump-config` 含 `skill-evolve / dsh-skill-evolver`；把同包装进旧 `web` profile 后能启动并输出 Web URL（未做对话内工具调用实测） |
 | 0.3.0 | DSH 0.3.0-rc.2，Android proot | 重启后 `skill_evolve split` 动作已加载，dryRun 通过且不落盘；真实父 skill 拆分演练（拆出 2 个子 skill）；`skill_evolve check` 全部 ok；`npm test SELFTEST_OK` |
 
 ## PC 端（Desktop / CLI / Web）
@@ -23,7 +24,7 @@
 - `ctx.tools.register(definition)`：注册 `skill_evolve`。
 - 工具输出定义使用 `schema` + `render`（返回文本内容块）。
 
-`package.json` 的 `engines.dsh` 当前为 `>=0.3.0-rc.2`。更早的 DSH 版本**未实测**，不要只凭类型定义把下限调低。
+`package.json` 的 `engines.dsh` 当前为 `>=0.2.1-alpha.4`。这个下限不是凭类型定义猜的：旧 DSH 包 `dsh-app-boot` / `dsh-system-prompt` / `dsh-tools` 的 0.1.7-rc.2、0.2.0-rc.2、0.2.1-alpha.4 都提供本插件用到的 `dsh.bundle.patch`、`systemPrompt.section()` 与 `tools.register()`；0.2.1-alpha.4 自起才检查 `engines.dsh`，更早版本只看 peerDependencies（本插件没有 peerDependencies）。0.2.1-alpha.4 已做安装、配置合成与启动验证，工具调用仍待补测；Windows / macOS 仍未实机验证。
 
 ## 降低下限或扩版本矩阵的验证步骤
 

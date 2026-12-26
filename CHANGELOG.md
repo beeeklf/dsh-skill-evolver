@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Compatibility: lowered `engines.dsh` from `>=0.3.0-rc.2` to `>=0.2.1-alpha.4`; `0.2.1-alpha.4` installs, composes into the profile and boots (web profile) with the plugin present. Older versions (`<=0.2.1-alpha.3`) ignore `engines.dsh`; full tool-call verification on older hosts still pending.
+
 ## 0.3.0 — 2026-12-26
 
 - Docs: document splitting a parent skill into multiple child skills (Mode D in `skill-self-evolve`, plus README / README_EN / docs/DETAIL.md).
