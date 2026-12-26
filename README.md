@@ -8,7 +8,7 @@
 
 [English](README_EN.md) · 简体中文
 
-**状态：0.2.3 早期预览版（early preview）**。已在 DSH `0.3.0-rc.2` 实测；插件代码没有平台专属依赖，但尚未在 Windows/macOS/Linux 实机验证。npm 尚未发布；公开包名已定为 `dsh-skill-evolver`（已在 npm 确认未占用）。
+**状态：0.2.3 Alpha 预览版（alpha preview）**。已在 DSH `0.3.0-rc.2` 实测；插件代码没有平台专属依赖，但尚未在 Windows/macOS/Linux 实机验证。npm 尚未发布；公开包名已定为 `dsh-skill-evolver`（已在 npm 确认未占用）。
 
 ## 它做什么
 

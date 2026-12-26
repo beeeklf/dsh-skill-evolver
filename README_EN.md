@@ -8,7 +8,7 @@
 
 [简体中文](README.md) · English
 
-**Status: 0.2.3 early preview.** Tested on DSH `0.3.0-rc.2`. The host half has no platform-specific dependency, but it has not yet been runtime-tested on Windows/macOS/Linux. Not published to npm yet; the public package name is `dsh-skill-evolver` (confirmed unclaimed on npm).
+**Status: 0.2.3 alpha preview.** Tested on DSH `0.3.0-rc.2`. The host half has no platform-specific dependency, but it has not yet been runtime-tested on Windows/macOS/Linux. Not published to npm yet; the public package name is `dsh-skill-evolver` (confirmed unclaimed on npm).
 
 ## What it does
 
