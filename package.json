@@ -2,7 +2,7 @@
   "name": "dsh-skill-evolver",
   "version": "0.3.0",
   "private": true,
-  "description": "dsh-skill-evolver — let your skills evolve themselves: deterministic backup/check/rollback/scaffold tools for DeepSeek Harness.",
+  "description": "dsh-skill-evolver — self-evolving skills for DeepSeek Harness: deterministic status, check, backup, rollback, scaffold and parent→child split tools (dryRun, registry/ledger, read-only managed skills).",
   "license": "MIT",
   "type": "module",
   "main": "index.js",
